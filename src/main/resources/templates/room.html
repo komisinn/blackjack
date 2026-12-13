@@ -8,7 +8,7 @@
 <main>
     <!-- ① 部屋の情報・出るボタン -->
     <div class="roombar">
-        <div><b id="roomName">部屋</b>　部屋番号 <b class="num" th:text="${roomId}">1234</b>　<span id="roomAi"></span></div>
+        <div><b id="roomName">部屋</b>　部屋番号 <b class="num" th:text="${roomId}">1234</b></div>
         <form th:action="@{/multi/room/{id}/leave(id=${roomId})}" method="post">
             <button class="btn white mini" type="submit">テーブルを離れる</button>
         </form>

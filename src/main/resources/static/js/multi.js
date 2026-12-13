@@ -85,7 +85,6 @@ function buildSeats(count) {
 // ---------- 状態を描く ----------
 function render(view) {
     document.getElementById('roomName').textContent = view.name;
-    document.getElementById('roomAi').textContent = 'AI：' + view.aiLevel;
     document.getElementById('roomMsg').textContent = view.message;
 
     // ディーラー

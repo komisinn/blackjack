@@ -46,19 +46,18 @@
         <div class="panel">
             <h2>部屋の一覧</h2>
             <table class="tbl">
-                <thead><tr><th>部屋番号</th><th>名前</th><th>AI</th><th>人数</th><th></th></tr></thead>
+                <thead><tr><th>部屋番号</th><th>名前</th><th>人数</th><th></th></tr></thead>
                 <tbody id="roomList">
                 <tr th:each="r : ${rooms}">
                     <td class="num" th:text="${r.id}">1234</td>
                     <td th:text="${r.name}">りゅうの部屋</td>
-                    <td th:text="${r.aiLevel}">ふつう</td>
                     <td class="num" th:text="${r.people} + '/' + ${r.max} + '人'">2/4人</td>
                     <td>
                         <a class="btn gold mini" th:if="${r.people lt r.max}" th:href="@{/multi/room/{id}(id=${r.id})}">入る</a>
                         <span th:unless="${r.people lt r.max}">満席</span>
                     </td>
                 </tr>
-                <tr th:if="${#lists.isEmpty(rooms)}"><td colspan="5">まだ部屋がありません。作ってみよう</td></tr>
+                <tr th:if="${#lists.isEmpty(rooms)}"><td colspan="4">まだ部屋がありません。作ってみよう</td></tr>
                 </tbody>
             </table>
         </div>

@@ -15,7 +15,7 @@ async function refreshRooms() {
         const rooms = await response.json();
         const tbody = document.getElementById('roomList');
         if (rooms.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="5">まだ部屋がありません。作ってみよう</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="4">まだ部屋がありません。作ってみよう</td></tr>';
             return;
         }
         tbody.innerHTML = rooms.map(r => {
@@ -25,7 +25,6 @@ async function refreshRooms() {
             return `<tr>
                 <td class="num">${escLobby(r.id)}</td>
                 <td>${escLobby(r.name)}</td>
-                <td>${escLobby(r.aiLevel)}</td>
                 <td class="num">${r.people}/${r.max}人</td>
                 <td>${button}</td>
             </tr>`;
