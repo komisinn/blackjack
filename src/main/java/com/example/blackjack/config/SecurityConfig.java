@@ -24,7 +24,7 @@ public class SecurityConfig {
                 // 管理者だけが見られるページ
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 // 一般ユーザーだけが使えるページ（管理者はゲームをプレイできない仕様）
-                .requestMatchers("/home", "/game/**", "/stats", "/rules", "/profile", "/chips/**").hasRole("USER")
+                .requestMatchers("/home", "/game/**", "/multi/**", "/stats", "/rules", "/profile", "/chips/**").hasRole("USER")
                 // それ以外はログインしていれば誰でもOK
                 // ※権限のない画面を開いた場合は、Spring Securityがエラー画面（403）を表示する
                 .anyRequest().authenticated()

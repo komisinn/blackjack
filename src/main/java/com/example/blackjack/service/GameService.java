@@ -40,9 +40,10 @@ public class GameService {
     // =========================================================
     // ゲーム開始（ベット確定 → 配札）
     //   aiChips … AI1〜AI3 の所持チップ（セッションで覚えておく。精算後にこの配列を書き換える）
+    //   aiLevel … AIの強さ（ベット画面で選んだもの）
     // =========================================================
     @Transactional
-    public GameState start(Long userId, int bet, int[] aiChips) {
+    public GameState start(Long userId, int bet, int[] aiChips, AiLevel aiLevel) {
         User user = loadUser(userId);
 
         // --- ベット額のチェック ---
@@ -62,10 +63,10 @@ public class GameService {
         }
         Deck deck = new Deck(NUMBER_OF_DECKS);
         Dealer dealer = new Dealer();
-        AiPlayer ai1 = new AiPlayer("AI1", aiChips[0]);
+        AiPlayer ai1 = new AiPlayer("AI1", aiChips[0], aiLevel);
         Player you = new Player("You");
-        AiPlayer ai2 = new AiPlayer("AI2", aiChips[1]);
-        AiPlayer ai3 = new AiPlayer("AI3", aiChips[2]);
+        AiPlayer ai2 = new AiPlayer("AI2", aiChips[1], aiLevel);
+        AiPlayer ai3 = new AiPlayer("AI3", aiChips[2], aiLevel);
         you.setBet(bet);
 
         // ★賭け金はこの時点で所持チップから引いておく
@@ -91,7 +92,7 @@ public class GameService {
         }
 
         // あなたより前の席の AI1 がプレイ
-        ai1.playTurn(deck);
+        ai1.playTurn(deck, dealer);
 
         // あなたがブラックジャックなら行動不要 → そのまま決着
         if (you.getHand().isBlackjack()) {
@@ -165,7 +166,7 @@ public class GameService {
             // まだ番が終わっていないAI（あなたより後ろの席）がプレイ
             for (Player p : state.getSeats()) {
                 if (p instanceof AiPlayer ai && !ai.isDone()) {
-                    ai.playTurn(deck);
+                    ai.playTurn(deck, dealer);
                 }
             }
             // ディーラーがプレイ
@@ -182,8 +183,24 @@ public class GameService {
             }
         }
 
+        // --- あなたのチップ精算（1人モードと「みんなで遊ぶ」で共通の処理） ---
+        Settlement s = settleUser(user, state.getYou(), dealer);
+        state.finish(state.getYou().getResult(), s.net(), s.bonus(), s.chipsAfter(), s.streak(), s.gameId());
+    }
+
+    // 精算の結果をまとめた入れ物（record：値を入れるだけのクラスを短く書ける）
+    public record Settlement(int net, int bonus, int chipsAfter, int streak, Long gameId) {}
+
+    // 「みんなで遊ぶ」用：ユーザーIDから精算する
+    @Transactional
+    public Settlement settleById(Long userId, Player player, Dealer dealer) {
+        return settleUser(loadUser(userId), player, dealer);
+    }
+
+    // 1人分の精算：連勝ボーナス → チップ更新 → gamesテーブルに保存
+    //   ※ player.getResult() に勝敗が入っていること
+    private Settlement settleUser(User user, Player you, Dealer dealer) {
         // --- あなたのチップ精算 ---
-        Player you = state.getYou();
         GameResult result = you.getResult();
         int net = calcNet(result, you);
 
@@ -225,36 +242,41 @@ public class GameService {
         game.setChipsAfter(chipsAfter);
         gameRepository.save(game);
 
-        state.finish(result, net, bonus, chipsAfter, streak, game.getGameId());
+        return new Settlement(net, bonus, chipsAfter, streak, game.getGameId());
     }
 
-    // 1人分の勝敗を判定する
+    // 勝敗の判定と配当の計算は Rules クラスにまとめてある（「みんなで遊ぶ」でも同じルールを使うため）
     private GameResult judge(Player p, Dealer dealer) {
-        Hand ph = p.getHand();
-        Hand dh = dealer.getHand();
-
-        if (p.isSurrendered()) return GameResult.SURRENDER;
-        if (ph.isBust()) return GameResult.BUST;           // 自分がバストしたらディーラーに関係なく負け
-        if (ph.isBlackjack() && dh.isBlackjack()) return GameResult.PUSH;
-        if (ph.isBlackjack()) return GameResult.BLACKJACK;
-        if (dh.isBlackjack()) return GameResult.LOSE;
-        if (dh.isBust()) return GameResult.WIN;
-        if (ph.getTotal() > dh.getTotal()) return GameResult.WIN;
-        if (ph.getTotal() < dh.getTotal()) return GameResult.LOSE;
-        return GameResult.PUSH;
+        return Rules.judge(p, dealer);
     }
 
-    // 結果からチップの増減を計算する
     private int calcNet(GameResult result, Player p) {
-        int bet = p.getBet();
-        int totalBet = p.getTotalBet(); // ダブルなら2倍
-        return switch (result) {
-            case BLACKJACK -> bet * 3 / 2; // 1.5倍（端数切り捨て）
-            case WIN -> totalBet;
-            case PUSH -> 0;
-            case LOSE, BUST -> -totalBet;
-            case SURRENDER -> -(bet / 2);  // 半分だけ失う
-        };
+        return Rules.calcNet(result, p);
+    }
+
+    // 「みんなで遊ぶ」用：賭け金を所持チップから引く（足りなければ false）
+    @Transactional
+    public boolean payChips(Long userId, int amount) {
+        User user = loadUser(userId);
+        if (amount < MIN_BET || user.getChips() < amount) {
+            return false;
+        }
+        user.setChips(user.getChips() - amount);
+        userRepository.save(user);
+        return true;
+    }
+
+    // 「みんなで遊ぶ」用：チップを戻す（ベットしたまま部屋を出た時など）
+    @Transactional
+    public void refundChips(Long userId, int amount) {
+        User user = loadUser(userId);
+        user.setChips(user.getChips() + amount);
+        userRepository.save(user);
+    }
+
+    // 「みんなで遊ぶ」用：今の所持チップ
+    public int getChips(Long userId) {
+        return loadUser(userId).getChips();
     }
 
     private User loadUser(Long userId) {

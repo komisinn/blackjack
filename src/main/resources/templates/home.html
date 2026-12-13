@@ -18,8 +18,11 @@
             <div style="height:10px" th:unless="${user.streak ge 1}"></div>
 
             <!-- ④ ゲームを始める（チップが0の時は押せない） -->
-            <a class="btn gold" style="padding:10px 34px" th:href="@{/game/bet}" th:if="${user.chips gt 0}">ゲームを始める</a>
-            <button class="btn gold" style="padding:10px 34px" disabled th:if="${user.chips == 0}">ゲームを始める</button>
+            <a class="btn gold" style="padding:10px 34px" th:href="@{/game/bet}" th:if="${user.chips gt 0}">1人で遊ぶ</a>
+            <button class="btn gold" style="padding:10px 34px" disabled th:if="${user.chips == 0}">1人で遊ぶ</button>
+            <!-- みんなで遊ぶ（ロビーへ） -->
+            <a class="btn white" style="padding:10px 28px" th:href="@{/multi}" th:if="${user.chips gt 0}">みんなで遊ぶ</a>
+            <button class="btn white" style="padding:10px 28px" disabled th:if="${user.chips == 0}">みんなで遊ぶ</button>
             <br>
 
             <!-- ⑧ チップリセット（所持チップが0の時だけ表示） -->

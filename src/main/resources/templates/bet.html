@@ -62,9 +62,24 @@
             </div>
 
             <!-- ⑦ ベットする：賭け金を hidden で送る。data-max は所持チップ（bet.js が読む） -->
-            <form class="row" id="betForm" th:action="@{/game/start}" method="post" th:data-max="${user.chips}">
+            <form id="betForm" th:action="@{/game/start}" method="post" th:data-max="${user.chips}">
                 <input type="hidden" name="bet" id="betInput" value="0">
-                <button class="btn gold" type="submit" id="dealBtn" disabled>ベットする</button>
+
+                <!-- ⑧ AIの強さ：ラジオボタンで1つ選ぶ。選んだ値（EASY など）が aiLevel として送られる -->
+                <div class="levels">
+                    <span class="levels-title">AIの強さ</span>
+                    <label class="level" th:each="lv : ${aiLevels}">
+                        <input type="radio" name="aiLevel" th:value="${lv.name()}" th:checked="${lv == aiLevel}">
+                        <span class="level-box">
+                            <b th:text="${lv.label}">よわい</b>
+                            <small th:text="${lv.description}">17になるまで引くだけ</small>
+                        </span>
+                    </label>
+                </div>
+
+                <div class="row">
+                    <button class="btn gold" type="submit" id="dealBtn" disabled>ベットする</button>
+                </div>
             </form>
         </div>
 

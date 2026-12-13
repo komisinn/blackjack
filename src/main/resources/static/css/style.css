@@ -237,3 +237,29 @@ main{max-width:740px;padding-block:18px 40px}
 .pc.deal-in{animation:dealIn .3s ease-out}
 @keyframes dealIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.pc.deal-in{animation:none}}
+
+/* G5 AIの強さ（ラジオボタンをカード風に見せる） */
+.levels{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
+.levels-title{font-weight:700;font-size:13px;margin-right:4px}
+.level{cursor:pointer;position:relative}
+.level input{position:absolute;opacity:0;pointer-events:none} /* 丸いボタンは隠して、箱をクリックできるようにする */
+.level-box{display:flex;flex-direction:column;gap:2px;padding:6px 12px;border-radius:8px;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.18);min-width:110px}
+.level-box small{font-size:10px;opacity:.85}
+.level input:checked + .level-box{border-color:var(--gold);background:rgba(0,0,0,.35)} /* 選ばれている箱だけ金色の枠 */
+.level input:focus-visible + .level-box{outline:2px solid #fff;outline-offset:2px}
+.tag.DOUBLE{background:var(--turn)}
+/* G6 AIが考えた内容（席の下に小さく出す） */
+.think{font-size:10px;line-height:1.3;color:var(--muted);max-width:130px;margin:3px auto 0;min-height:13px}
+
+/* ===== みんなで遊ぶ（G14 ロビー・G15 部屋） ===== */
+.lobby2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.search.code{max-width:110px;text-align:center;letter-spacing:.15em}
+.roombar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;margin-bottom:6px}
+.roommsg{text-align:center;font-weight:900;color:var(--gold);min-height:1.4em;margin:4px 0 10px}
+.namepill.human{background:#e3efff}
+.namepill.ai{background:#e9e9e9;color:#555}
+.namepill.empty{background:transparent;color:var(--muted);box-shadow:none;border:1px dashed rgba(255,255,255,.4)}
+.betpanel{margin:14px auto 0;max-width:620px}
+.betpanel .row{justify-content:center}
+.chip.small{width:38px;height:38px;font-size:9px}
+#betMax{color:var(--muted);font-size:11px;margin-top:6px}
