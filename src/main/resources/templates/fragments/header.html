@@ -30,6 +30,7 @@
         <th:block th:if="${loginUser.role == 'USER'}">
             <a class="tab" th:classappend="${active == 'home'} ? 'on'" th:href="@{/home}">ホーム</a>
             <a class="tab" th:classappend="${active == 'play'} ? 'on'" th:href="@{/game/bet}">プレイ</a>
+            <a class="tab" th:classappend="${active == 'multi'} ? 'on'" th:href="@{/multi}">みんなで</a>
             <a class="tab" th:classappend="${active == 'stats'} ? 'on'" th:href="@{/stats}">戦績</a>
             <a class="tab" th:classappend="${active == 'rules'} ? 'on'" th:href="@{/rules}">ルール</a>
         </th:block>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<!-- G14 ロビー（みんなで遊ぶ） -->
+<head th:replace="~{fragments/header :: head('みんなで遊ぶ')}"></head>
+<body th:data-base="@{/}">
+<header th:replace="~{fragments/header :: header('multi')}"></header>
+<main>
+    <div class="stack">
+
+        <div class="msg err" th:if="${error}" th:text="${error}"></div>
+
+        <!-- 今いる部屋に戻る -->
+        <div class="panel" th:if="${currentRoom != null}">
+            <a class="btn gold" th:href="@{/multi/room/{id}(id=${currentRoom})}">
+                部屋 <span th:text="${currentRoom}">1234</span> に戻る
+            </a>
+        </div>
+
+        <div class="lobby2">
+            <!-- ① 部屋を作る -->
+            <div class="panel">
+                <h2>部屋を作る</h2>
+                <p class="lead">作ると4桁の部屋番号ができます。友だちに教えてね。</p>
+                <form th:action="@{/multi/create}" method="post">
+                    <div class="field">
+                        <label for="roomName">部屋の名前（空なら「〇〇の部屋」）</label>
+                        <input id="roomName" name="name" maxlength="20" placeholder="例：SD3Aで勝負">
+                    </div>
+                    <!-- 空いた席に座るAIの強さ -->
+                    <div class="levels">
+                        <span class="levels-title">AIの強さ</span>
+                        <label class="level" th:each="lv : ${aiLevels}">
+                            <input type="radio" name="aiLevel" th:value="${lv.name()}" th:checked="${lv.name() == 'NORMAL'}">
+                            <span class="level-box"><b th:text="${lv.label}">ふつう</b></span>
+                        </label>
+                    </div>
+                    <button class="btn gold" type="submit">部屋を作る</button>
+                </form>
+            </div>
+
+            <!-- ② 部屋番号で入る -->
+            <div class="panel">
+                <h2>部屋番号で入る</h2>
+                <p class="lead">教えてもらった4桁の番号を入れてください。</p>
+                <form th:action="@{/multi/join}" method="post" class="row">
+                    <input class="search code" name="code" maxlength="4" inputmode="numeric" pattern="\d{4}"
+                           placeholder="1234" required>
+                    <button class="btn gold" type="submit">入る</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ③ 部屋の一覧（lobby.js が数秒ごとに新しくする） -->
+        <div class="panel">
+            <h2>部屋の一覧</h2>
+            <table class="tbl">
+                <thead><tr><th>部屋番号</th><th>名前</th><th>AI</th><th>人数</th><th></th></tr></thead>
+                <tbody id="roomList">
+                <tr th:each="r : ${rooms}">
+                    <td class="num" th:text="${r.id}">1234</td>
+                    <td th:text="${r.name}">りゅうの部屋</td>
+                    <td th:text="${r.aiLevel}">ふつう</td>
+                    <td class="num" th:text="${r.people} + '/' + ${r.max} + '人'">2/4人</td>
+                    <td>
+                        <a class="btn gold mini" th:if="${r.people lt r.max}" th:href="@{/multi/room/{id}(id=${r.id})}">入る</a>
+                        <span th:unless="${r.people lt r.max}">満席</span>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(rooms)}"><td colspan="5">まだ部屋がありません。作ってみよう</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</main>
+<script th:src="@{/js/lobby.js}"></script>
+</body>
+</html>

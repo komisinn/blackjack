@@ -103,6 +103,7 @@ function buildSeats(view) {
             <div class="seatchips"><span id="seatChips${i}"></span> <span class="tag" id="seatTag${i}"></span></div>
             <div class="cardbox" id="seatCards${i}"></div>
             <div class="tot" id="seatTotal${i}"></div>
+            <div class="think" id="seatThink${i}"></div>
         </div>`;
     }).join('');
 }
@@ -122,6 +123,7 @@ function render(view) {
         tag.className = 'tag ' + seat.tagClass;
         syncCards(document.getElementById('seatCards' + i), seat.cards);
         document.getElementById('seatTotal' + i).textContent = (seat.you ? '合計 ' : '') + seat.total;
+        document.getElementById('seatThink' + i).textContent = seat.think || ''; // AIが考えた内容
         if (seat.you) {
             const chip = document.getElementById('betchip');
             chip.className = 'betchip ' + chipClass(seat.bet);
@@ -172,11 +174,14 @@ function calcTotal(cards) {
 function partialView(view, count, last) {
     const v = structuredClone(view);
     v.seats.forEach((seat, i) => {
+        const fullCount = seat.cards.length; // 最終的な枚数
         seat.cards = seat.cards.slice(0, count.seats[i]);
         if (!last) {
             seat.total = calcTotal(seat.cards);
             // AI のタグは、自分のカードが出るまで「待機中」のままにしておく（結果を先に見せない）
             if (!seat.you && view.finished) { seat.tag = '待機中'; seat.tagClass = 'wait'; }
+            // AI の考えも、カードが全部出るまでは見せない
+            if (view.finished || seat.cards.length < fullCount) seat.think = '';
         }
     });
     v.dealer.cards = v.dealer.cards.slice(0, count.dealer);

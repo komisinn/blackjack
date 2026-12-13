@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<!-- G15 部屋（みんなで遊ぶ）
+     中身（カードや席）は multi.js が1秒ごとにサーバーから状態をもらって描く -->
+<head th:replace="~{fragments/header :: head('みんなで遊ぶ')}"></head>
+<body th:data-base="@{/}" th:data-room="${roomId}">
+<header th:replace="~{fragments/header :: header('multi')}"></header>
+<main>
+    <!-- ① 部屋の情報・出るボタン -->
+    <div class="roombar">
+        <div><b id="roomName">部屋</b>　部屋番号 <b class="num" th:text="${roomId}">1234</b>　<span id="roomAi"></span></div>
+        <form th:action="@{/multi/room/{id}/leave(id=${roomId})}" method="post">
+            <button class="btn white mini" type="submit">テーブルを離れる</button>
+        </form>
+    </div>
+
+    <!-- ② 今の状況（誰の番か、残り時間） -->
+    <div class="roommsg" id="roomMsg">読み込み中…</div>
+
+    <div class="tablearea">
+        <!-- ③ ディーラー -->
+        <div class="dealer">
+            <span class="dealerlbl">Dealer</span><br>
+            <div class="cardbox" id="dealerCards"></div>
+            <div class="tot" id="dealerLabel"></div>
+        </div>
+        <!-- ④ 4つの席 -->
+        <div class="seats" id="seats"></div>
+    </div>
+
+    <!-- ⑤ ベット（ベットの時間だけ出る） -->
+    <div class="panel betpanel" id="betPanel" hidden>
+        <div class="row">
+            <span>賭け金</span>
+            <input class="search code" id="betAmount" type="number" min="1" value="100">
+            <button type="button" class="chip c10 small" data-add="10">+10</button>
+            <button type="button" class="chip c50 small" data-add="50">+50</button>
+            <button type="button" class="chip c100 small" data-add="100">+100</button>
+            <button type="button" class="chip c500 small" data-add="500">+500</button>
+            <button type="button" class="btn white mini" id="allInBtn">全部</button>
+            <button type="button" class="btn white mini" id="clearBtn">クリア</button>
+            <button type="button" class="btn gold" id="betBtn">ベットする</button>
+        </div>
+        <!-- 賭けられる上限（＝今の所持チップ） -->
+        <div class="center note" id="betMax"></div>
+    </div>
+
+    <!-- ⑥ 所持チップ -->
+    <div class="betline num" id="betLine"></div>
+
+    <!-- ⑦ 行動ボタン（自分の番だけ押せる） -->
+    <div class="acts">
+        <button class="act SURRENDER" data-action="SURRENDER" disabled>SURRENDER</button>
+        <button class="act STAND" data-action="STAND" disabled>STAND</button>
+        <button class="act HIT" data-action="HIT" disabled>HIT</button>
+        <button class="act DOUBLE" data-action="DOUBLE" disabled>DOUBLE</button>
+    </div>
+
+    <div class="msg err center" id="errorMsg"></div>
+</main>
+<script th:src="@{/js/multi.js}"></script>
+</body>
+</html>

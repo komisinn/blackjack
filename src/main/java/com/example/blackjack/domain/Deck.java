@@ -45,4 +45,10 @@ public class Deck {
     public int remaining() {
         return cards.size();
     }
+
+    // 残っているカードの一覧（AIが「何が何枚残っているか」を数えるのに使う）
+    // コピーを返すので、受け取った側が並べ替えても山札には影響しない
+    public List<Card> getRemainingCards() {
+        return new ArrayList<>(cards);
+    }
 }
