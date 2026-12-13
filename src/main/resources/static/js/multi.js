@@ -108,8 +108,9 @@ function render(view) {
         document.getElementById('seatTotal' + i).textContent = total;
     });
 
-    // ベット欄はベットできる時だけ出す
-    document.getElementById('betPanel').hidden = !view.canBet;
+    // ベット欄はベットできる時だけ出す（チップが0の時は代わりに「初期額に戻す」を出す）
+    document.getElementById('betPanel').hidden = !view.canBet || view.canReset;
+    document.getElementById('resetPanel').hidden = !view.canReset;
     maxBet = view.myChips;
     betInput.max = maxBet;
     if (Number(betInput.value) > maxBet) betInput.value = maxBet; // 上限を超えていたら上限に合わせる
@@ -208,6 +209,11 @@ document.getElementById('betBtn').addEventListener('click', () => {
         return;
     }
     post('bet', 'amount=' + amount);
+});
+
+// チップを初期額に戻す（チップが0の時だけ出るボタン）
+document.getElementById('resetBtn').addEventListener('click', () => {
+    post('reset', '');
 });
 
 poll(); // 開いたらすぐ1回目

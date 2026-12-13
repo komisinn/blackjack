@@ -2,6 +2,7 @@ package com.example.blackjack.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -40,7 +41,11 @@ public class SecurityConfig {
                             .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
                     response.sendRedirect(request.getContextPath() + (isAdmin ? "/admin" : "/home"));
                 })
-                .failureUrl("/login?error")       // 失敗したら ?error を付けてログイン画面へ
+                // ログイン失敗時：利用停止中なら ?disabled、それ以外（パスワード違いなど）は ?error を付けてログイン画面へ
+                .failureHandler((request, response, exception) -> {
+                    String param = (exception instanceof DisabledException) ? "disabled" : "error";
+                    response.sendRedirect(request.getContextPath() + "/login?" + param);
+                })
                 .permitAll()
             )
             // --- ログアウトの設定 ---

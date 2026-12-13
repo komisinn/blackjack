@@ -4,6 +4,7 @@ import com.example.blackjack.domain.AiLevel;
 import com.example.blackjack.domain.Dealer;
 import com.example.blackjack.domain.Player;
 import com.example.blackjack.service.GameService;
+import com.example.blackjack.service.UserService;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -26,10 +27,12 @@ public class RoomService implements ChipBank {
     private final Map<Long, String> userRoom = new ConcurrentHashMap<>();
 
     private final GameService gameService;
+    private final UserService userService;
     private final Random random = new Random();
 
-    public RoomService(GameService gameService) {
+    public RoomService(GameService gameService, UserService userService) {
         this.gameService = gameService;
+        this.userService = userService;
     }
 
     // 部屋を作って、作った人がそのまま座る
@@ -137,5 +140,11 @@ public class RoomService implements ChipBank {
     @Override
     public int settle(Long userId, Player player, Dealer dealer) {
         return gameService.settleById(userId, player, dealer).chipsAfter();
+    }
+
+    @Override
+    public int resetChips(Long userId) {
+        userService.resetChips(userId); // ホームの「初期額に戻す」と同じ処理（0の時だけ1,000に戻す）
+        return userService.findById(userId).getChips();
     }
 }

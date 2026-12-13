@@ -139,6 +139,20 @@ public class MultiController {
         return reply(room, user, error, now);
     }
 
+    // 【Ajax】チップが0の時に、部屋の中で初期額に戻す
+    @PostMapping("/api/room/{id}/reset")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> apiReset(@PathVariable String id, Principal principal) {
+        User user = userService.findByEmail(principal.getName());
+        Room room = roomService.get(id);
+        if (room == null) {
+            return ResponseEntity.status(404).body(Map.of("error", "部屋がなくなりました"));
+        }
+        long now = System.currentTimeMillis();
+        String error = room.resetChips(user.getUserId());
+        return reply(room, user, error, now);
+    }
+
     // 【Ajax】行動（HIT / STAND / DOUBLE / SURRENDER）
     @PostMapping("/api/room/{id}/action")
     @ResponseBody

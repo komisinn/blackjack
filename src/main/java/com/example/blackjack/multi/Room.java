@@ -132,6 +132,24 @@ public class Room {
         return null;
     }
 
+    // チップが0になった人が、部屋の中で初期額（1,000）に戻す。うまくいけば null、ダメなら理由を返す
+    //   ・ゲームの途中で増えると困るので、ベットの時間だけ
+    //   ・ホームの「初期額に戻す」と同じく、チップが0の時だけ
+    public synchronized String resetChips(Long userId) {
+        int i = seatOf(userId);
+        if (i < 0) return "この部屋に座っていません";
+        if (phase != Phase.BETTING) return "ベットの時間だけ戻せます";
+        Seat seat = seats[i];
+        if (seat.getBet() != null) return "もうベットしています";
+        if (seat.getChips() > 0) return "チップが残っている間は戻せません";
+        try {
+            seat.setChips(bank.resetChips(userId)); // DBのチップを戻して、席のチップも同じ数にする
+        } catch (IllegalArgumentException e) {
+            return e.getMessage();
+        }
+        return null;
+    }
+
     // 行動する（HIT / STAND / DOUBLE / SURRENDER）。うまくいけば null、ダメなら理由を返す
     public synchronized String act(Long userId, Action action, long now) {
         int i = seatOf(userId);
@@ -343,6 +361,9 @@ public class Room {
         v.put("myChips", mySeat != null ? mySeat.getChips() : 0);
         v.put("myBet", mySeat != null && mySeat.getBet() != null ? mySeat.getBet() : 0);
         v.put("canBet", phase == Phase.BETTING && mySeat != null && mySeat.getBet() == null);
+        // チップが0の時は、ベットの代わりに「初期額に戻す」ボタンを出す
+        v.put("canReset", phase == Phase.BETTING && mySeat != null && mySeat.getBet() == null
+                && mySeat.getChips() <= 0);
         v.put("myTurn", myTurn);
         v.put("canDouble", myTurn && myHand.getHand().size() == 2 && mySeat.getChips() >= myHand.getBet());
         v.put("canSurrender", myTurn && myHand.getHand().size() == 2);

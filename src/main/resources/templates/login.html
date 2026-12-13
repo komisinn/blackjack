@@ -26,9 +26,10 @@
                 <label for="password">パスワード</label>
                 <input id="password" name="password" type="password" maxlength="64" placeholder="パスワード" required>
             </div>
-            <!-- ③ エラーメッセージ：URLに ?error が付いている時だけ表示（認証失敗・利用停止中） -->
+            <!-- ③ エラーメッセージ：?error は認証失敗、?disabled は利用停止中 -->
             <div class="msg err">
                 <span th:if="${param.error}">メールアドレスまたはパスワードが違います</span>
+                <span th:if="${param.disabled}">このアカウントは利用停止中です</span>
             </div>
             <div class="msg ok" th:if="${param.logout}">ログアウトしました</div>
             <!-- ④ ログイン -->

@@ -16,4 +16,7 @@ public interface ChipBank {
 
     // 決着後の精算をして、精算後の所持チップを返す（gamesテーブルにも保存する）
     int settle(Long userId, Player player, Dealer dealer);
+
+    // チップが0の時に初期額へ戻して、戻した後の所持チップを返す（0でなければ IllegalArgumentException）
+    int resetChips(Long userId);
 }
