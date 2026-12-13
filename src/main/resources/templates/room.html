@@ -28,21 +28,26 @@
         <div class="seats" id="seats"></div>
     </div>
 
-    <!-- ⑤ ベット（ベットの時間だけ出る） -->
+    <!-- ⑤ ベット（ベットの時間だけ出る）。1人で遊ぶと同じく、チップを置いて賭ける -->
     <div class="panel betpanel" id="betPanel" hidden>
-        <div class="row">
-            <span>賭け金</span>
-            <input class="search code" id="betAmount" type="number" min="1" value="100">
-            <button type="button" class="chip c10 small" data-add="10">+10</button>
-            <button type="button" class="chip c50 small" data-add="50">+50</button>
-            <button type="button" class="chip c100 small" data-add="100">+100</button>
-            <button type="button" class="chip c500 small" data-add="500">+500</button>
-            <button type="button" class="btn white mini" id="allInBtn">全部</button>
-            <button type="button" class="btn white mini" id="clearBtn">クリア</button>
-            <button type="button" class="btn gold" id="betBtn">ベットする</button>
+        <!-- チップ（押すたびに賭け金に加算） -->
+        <div class="chips" id="chips">
+            <button type="button" class="chip c5" data-chip="5">5</button>
+            <button type="button" class="chip c10" data-chip="10">10</button>
+            <button type="button" class="chip c25" data-chip="25">25</button>
+            <button type="button" class="chip c50" data-chip="50">50</button>
+            <button type="button" class="chip c100" data-chip="100">100</button>
+            <button type="button" class="chip c250" data-chip="250">250</button>
+            <button type="button" class="chip c500" data-chip="500">500</button>
         </div>
-        <!-- 賭けられる上限（＝今の所持チップ） -->
-        <div class="center note" id="betMax"></div>
+        <div class="row" style="margin:12px 0">
+            <!-- 積まれたチップ（押すと1枚戻る） -->
+            <div class="stacked" id="stacked"></div>
+            <div class="betamt">賭け金 <b class="num" id="betAmount">0</b></div>
+            <button type="button" class="btn white" id="clearBtn" style="padding:6px 14px">クリア</button>
+            <button type="button" class="btn white" id="allInBtn" style="padding:6px 14px">オールイン</button>
+            <button type="button" class="btn gold" id="betBtn" disabled>ベットする</button>
+        </div>
     </div>
 
     <!-- ⑤' チップが0の時だけ出る：その場で初期額に戻す -->
