@@ -95,7 +95,7 @@ public class AiPlayer extends Player {
         }
         int rate = worse * 100 / unknown.size(); // 悪くなる確率（%）
         Action action = rate < 50 ? Action.HIT : Action.STAND;
-        thought = total + "：悪くなる確率 " + rate + "% → " + action.name();
+        thought = total + "：" + rate + "% → " + action.name();
         return action;
     }
 
