@@ -77,7 +77,6 @@ function buildSeats(count) {
             <div class="seatchips"><span id="seatChips${i}"></span> <span class="tag" id="seatTag${i}"></span></div>
             <div class="cardbox" id="seatCards${i}"></div>
             <div class="tot" id="seatTotal${i}"></div>
-            <div class="think" id="seatThink${i}"></div>
         </div>`;
     }
     seatsEl.innerHTML = html;
@@ -107,7 +106,6 @@ function render(view) {
         let total = seat.cards.length > 0 ? String(seat.total) : '';
         if (seat.bet > 0) total += (total ? '　' : '') + 'Bet ' + seat.bet;
         document.getElementById('seatTotal' + i).textContent = total;
-        document.getElementById('seatThink' + i).textContent = seat.think || '';
     });
 
     // ベット欄はベットできる時だけ出す

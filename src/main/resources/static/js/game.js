@@ -103,7 +103,6 @@ function buildSeats(view) {
             <div class="seatchips"><span id="seatChips${i}"></span> <span class="tag" id="seatTag${i}"></span></div>
             <div class="cardbox" id="seatCards${i}"></div>
             <div class="tot" id="seatTotal${i}"></div>
-            <div class="think" id="seatThink${i}"></div>
         </div>`;
     }).join('');
 }
@@ -123,7 +122,6 @@ function render(view) {
         tag.className = 'tag ' + seat.tagClass;
         syncCards(document.getElementById('seatCards' + i), seat.cards);
         document.getElementById('seatTotal' + i).textContent = (seat.you ? '合計 ' : '') + seat.total;
-        document.getElementById('seatThink' + i).textContent = seat.think || ''; // AIが考えた内容
         if (seat.you) {
             const chip = document.getElementById('betchip');
             chip.className = 'betchip ' + chipClass(seat.bet);
