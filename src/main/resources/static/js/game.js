@@ -20,6 +20,7 @@ const CARD_DELAY = 650;    // カードを1枚出すごとに待つ時間（ミ�
 const RESULT_DELAY = 2500; // 決着してから結果画面（G7）へ移るまでの時間
 
 let shown = null;          // 今画面に出しているカードの枚数（席ごと・ディーラー）
+let lastView = null;       // 最後に全部描いた状態（演出中に、前のチップやログを出すのに使う）
 let animating = false;     // 演出の最中は true（ボタンを押せなくする）
 const errorMsg = document.getElementById('errorMsg');
 
@@ -169,22 +170,35 @@ function calcTotal(cards) {
 }
 
 // 「各席・ディーラーのカードを count 枚まで見せた状態」の view を作る
-function partialView(view, count, last) {
+//   hideHole が true の間は、ディーラーの2枚目（裏向きのカード）をまだめくらない
+function partialView(view, count, last, hideHole) {
     const v = structuredClone(view);
     v.seats.forEach((seat, i) => {
-        const fullCount = seat.cards.length; // 最終的な枚数
         seat.cards = seat.cards.slice(0, count.seats[i]);
         if (!last) {
             seat.total = calcTotal(seat.cards);
-            // AI のタグは、自分のカードが出るまで「待機中」のままにしておく（結果を先に見せない）
-            if (!seat.you && view.finished) { seat.tag = '待機中'; seat.tagClass = 'wait'; }
-            // AI の考えも、カードが全部出るまでは見せない
-            if (view.finished || seat.cards.length < fullCount) seat.think = '';
+            if (view.finished) {
+                // 決着していても、演出が終わるまでは勝ち負けを見せない（全員「待機中」にしておく）
+                seat.tag = '待機中';
+                seat.tagClass = 'wait';
+                // チップも、前に表示していた数のまま（増減で結果が分かってしまうため）
+                if (lastView && lastView.seats[i]) seat.chips = lastView.seats[i].chips;
+            }
         }
     });
     v.dealer.cards = v.dealer.cards.slice(0, count.dealer);
+    if (hideHole && v.dealer.cards.length >= 2) {
+        v.dealer.cards[1] = { hidden: true }; // まだ裏向き
+    }
     if (!last && view.finished) {
         v.dealer.label = '合計 ' + calcTotal(v.dealer.cards);
+        // 所持チップと結果ログも、演出が終わるまでは前のまま
+        if (lastView) {
+            v.chips = lastView.chips;
+            v.log = lastView.log;
+        } else {
+            v.log = [];
+        }
     }
     return v;
 }
@@ -197,9 +211,12 @@ async function animateTo(view) {
         ? structuredClone(shown)
         : { seats: view.seats.map(() => 0), dealer: 0 };
 
+    // 決着した時は、ディーラーの裏のカードを最後までめくらないでおく
+    let hideHole = view.finished && (!shown || shown.dealerHidden);
+
     // 1枚出すたびに描き直して、少し待つ
     async function step() {
-        render(partialView(view, count, false));
+        render(partialView(view, count, false, hideHole));
         await wait(CARD_DELAY);
     }
 
@@ -218,15 +235,17 @@ async function animateTo(view) {
         while (count.seats[i] < target.seats[i]) { count.seats[i]++; await step(); }
     }
 
-    // ディーラー：決着したら、まず裏向きのカードをめくり、そのあと引いたカードを1枚ずつ出す
-    if (view.finished && shown && shown.dealerHidden) {
-        await step(); // めくる（view では裏向きではなくなっている）
+    // ディーラー：みんなが終わってから、裏向きのカードをめくり、そのあと引いたカードを1枚ずつ出す
+    if (hideHole) {
+        hideHole = false;
+        await step(); // めくる
     }
     while (count.dealer < target.dealer) { count.dealer++; await step(); }
 
     // 最後に、サーバーからもらった本当の状態で描く
     animating = false;
     render(view);
+    lastView = view;
     shown = { seats: target.seats, dealer: target.dealer,
               dealerHidden: view.dealer.cards.some(c => c.hidden) };
 
