@@ -65,17 +65,6 @@
             <form id="betForm" th:action="@{/game/start}" method="post" th:data-max="${user.chips}">
                 <input type="hidden" name="bet" id="betInput" value="0">
 
-                <!-- ⑧ AIの強さ：ラジオボタンで1つ選ぶ。選んだ値（EASY など）が aiLevel として送られる -->
-                <div class="levels">
-                    <span class="levels-title">AIの強さ</span>
-                    <label class="level" th:each="lv : ${aiLevels}">
-                        <input type="radio" name="aiLevel" th:value="${lv.name()}" th:checked="${lv == aiLevel}">
-                        <span class="level-box">
-                            <b th:text="${lv.label}">よわい</b>
-                        </span>
-                    </label>
-                </div>
-
                 <div class="row">
                     <button class="btn gold" type="submit" id="dealBtn" disabled>ベットする</button>
                 </div>

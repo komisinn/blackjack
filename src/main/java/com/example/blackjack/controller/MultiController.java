@@ -41,7 +41,6 @@ public class MultiController {
     public String lobby(Principal principal, Model model) {
         User user = userService.findByEmail(principal.getName());
         model.addAttribute("rooms", roomSummaries());
-        model.addAttribute("aiLevels", AiLevel.values());
         model.addAttribute("currentRoom", roomService.roomOf(user.getUserId())); // 今いる部屋（戻る用）
         return "lobby";
     }
@@ -49,14 +48,14 @@ public class MultiController {
     // 部屋を作る → そのまま部屋へ
     @PostMapping("/create")
     public String create(@RequestParam(defaultValue = "") String name,
-                         @RequestParam(defaultValue = "NORMAL") AiLevel aiLevel,
                          Principal principal, RedirectAttributes redirectAttributes) {
         User user = userService.findByEmail(principal.getName());
         if (user.getChips() <= 0) {
             redirectAttributes.addFlashAttribute("error", "チップがありません。ホームで初期額に戻してください");
             return "redirect:/multi";
         }
-        Room room = roomService.create(name, aiLevel, user.getUserId(), user.getUserName(), user.getChips());
+        // 空いた席に座るAIは、いつも「つよい」
+        Room room = roomService.create(name, AiLevel.HARD, user.getUserId(), user.getUserName(), user.getChips());
         return "redirect:/multi/room/" + room.getId();
     }
 

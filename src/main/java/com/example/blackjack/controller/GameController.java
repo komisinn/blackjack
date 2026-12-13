@@ -29,7 +29,6 @@ public class GameController {
     // セッションに保存する時の名前
     private static final String STATE = "gameState";       // プレイ中のゲーム
     private static final String AI_CHIPS = "aiChips";       // AI1〜AI3の所持チップ
-    private static final String AI_LEVEL = "aiLevel";       // AIの強さ（前回選んだものを覚えておく）
 
     private final GameService gameService;
     private final UserService userService;
@@ -53,8 +52,6 @@ public class GameController {
         User user = userService.findByEmail(principal.getName());
         model.addAttribute("user", user);
         model.addAttribute("aiChips", getAiChips(session));
-        model.addAttribute("aiLevels", AiLevel.values());       // AIの強さの選択肢
-        model.addAttribute("aiLevel", getAiLevel(session));     // 前回選んだ強さ（最初は よわい）
         model.addAttribute("streakMessage", streakMessage(user.getStreak())); // ② 連勝表示
         return "bet";
     }
@@ -76,11 +73,10 @@ public class GameController {
     // G5 「ベットする」ボタン → カードを配って G6 へ（配った直後に決着したら G7 へ）
     @PostMapping("/start")
     public String start(@RequestParam int bet,
-                        @RequestParam(defaultValue = "EASY") AiLevel aiLevel, // ラジオボタンの値（"EASY" など）が自動で enum に変換される
                         Principal principal, HttpSession session,
                         RedirectAttributes redirectAttributes) {
         User user = userService.findByEmail(principal.getName());
-        session.setAttribute(AI_LEVEL, aiLevel); // 次のベット画面でも同じ強さを選んだ状態にする
+        AiLevel aiLevel = AiLevel.HARD; // AIはいつも「つよい」（確率とシミュレーションで考える）
         try {
             GameState state = gameService.start(user.getUserId(), bet, getAiChips(session), aiLevel);
             session.setAttribute(STATE, state);
@@ -161,11 +157,6 @@ public class GameController {
     // =========================================================
     // セッションの小道具
     // =========================================================
-    private AiLevel getAiLevel(HttpSession session) {
-        AiLevel level = (AiLevel) session.getAttribute(AI_LEVEL);
-        return level != null ? level : AiLevel.EASY;
-    }
-
     private int[] getAiChips(HttpSession session) {
         int[] chips = (int[]) session.getAttribute(AI_CHIPS);
         if (chips == null) {

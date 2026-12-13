@@ -26,14 +26,6 @@
                         <label for="roomName">部屋の名前（空なら「〇〇の部屋」）</label>
                         <input id="roomName" name="name" maxlength="20" placeholder="例：SD3Aで勝負">
                     </div>
-                    <!-- 空いた席に座るAIの強さ -->
-                    <div class="levels">
-                        <span class="levels-title">AIの強さ</span>
-                        <label class="level" th:each="lv : ${aiLevels}">
-                            <input type="radio" name="aiLevel" th:value="${lv.name()}" th:checked="${lv.name() == 'NORMAL'}">
-                            <span class="level-box"><b th:text="${lv.label}">ふつう</b></span>
-                        </label>
-                    </div>
                     <button class="btn gold" type="submit">部屋を作る</button>
                 </form>
             </div>
